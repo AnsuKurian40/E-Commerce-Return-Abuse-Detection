@@ -7,7 +7,7 @@ import altair as alt
 import joblib
 import pandas as pd
 import streamlit as st
-
+from datetime import date, timedelta
 warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 # ------------------------------------------------------------------
@@ -705,7 +705,7 @@ with st.sidebar:
         <div class="side-card">
             <span>Selected model</span>
             <b>Random Forest</b><br>
-            97.03% accuracy · 4 return classes
+            97.18% accuracy · 4 return classes
         </div>
         """,
         unsafe_allow_html=True,
@@ -742,7 +742,7 @@ if page == "🏠 Home":
         stat_card("4", "Return types detected")
 
     with c4:
-        stat_card("97.03%", "Model accuracy")
+        stat_card("97.18%", "Model accuracy")
 
     st.write("")
 
@@ -855,7 +855,7 @@ elif page == "🔍 Prediction":
 
             total_orders = st.number_input(
                 "Total orders (lifetime)",
-                min_value=0,
+                min_value=1,
                 value=10,
             )
 
@@ -938,7 +938,13 @@ elif page == "🔍 Prediction":
                 value=100.0,
             )
 
-            order_date = st.date_input("Order date")
+            # order_date = st.date_input("Order date")
+            order_date = st.date_input(
+                            "Order date",
+                            min_value=date(2000, 1, 1),
+                            max_value=date.today() - timedelta(days=1),
+                            value=date.today() - timedelta(days=1)
+                            )
 
             st.markdown(
                 "<div class='section-label'>⚠️ Fraud indicators</div>",
@@ -972,15 +978,16 @@ elif page == "🔍 Prediction":
             width="stretch",
         )
 
-    # Run prediction after form submission
+
+    @st.dialog("Invalid Input")
+    def show_validation_popup():
+        st.error("Total returns cannot be greater than total orders.")
+        st.write("Please correct the values before proceeding.")
+
     if predict_btn:
-
         if total_returns > total_orders:
-
-            st.warning(
-                "Total returns is higher than total orders. "
-                "Check these two values before relying on the result."
-            )
+            show_validation_popup()
+            st.stop()
 
         input_data = pd.DataFrame({
 
@@ -1098,10 +1105,10 @@ elif page == "📊 Model Performance":
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        stat_card("97.03%", "Accuracy")
+        stat_card("97.18%", "Accuracy")
 
     with c2:
-        stat_card("0.92", "Macro F1 score")
+        stat_card("0.93", "Macro F1 score")
 
     with c3:
         stat_card("0.97", "Weighted F1 score")
@@ -1117,12 +1124,11 @@ elif page == "📊 Model Performance":
             "Wardrobing",
         ],
 
-        "Precision": [1.00, 0.88, 0.96, 0.88],
+        "Precision": [1.00, 0.89, 0.96, 0.87],
 
-        "Recall": [1.00, 0.96, 0.90, 0.80],
+        "Recall": [1.00, 0.96, 0.90, 0.84],
 
-        "F1 Score": [1.00, 0.92, 0.93, 0.84],
-
+        "F1 Score": [1.00, 0.92, 0.93, 0.85],
     })
 
     left, right = st.columns([1, 1], gap="large")
@@ -1316,7 +1322,7 @@ elif page == "ℹ️ About":
             fraudulent returns and wardrobing from customer and order data.</p>
             <p><b>Dataset:</b> 60,000 records, 25 features<br>
             <b>Selected model:</b> Random Forest<br>
-            <b>Accuracy:</b> 97.03%</p>
+            <b>Accuracy:</b> 97.18%</p>
             </div>
             """,
             unsafe_allow_html=True,
